@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>CHROMA VISION | Services</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h2>CHROMA <span>VISION</span></h2>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <section class="hero subhero">
+        <div class="hero-content">
+          <p class="small-heading">FEATURES & CAPABILITIES</p>
+          <h1>Intelligent vision<br />in <em>real time.</em></h1>
+          <p>
+            Explore the core modules used to detect colors, identify objects,
+            and process a live camera feed.
+          </p>
+          <a class="button" href="#live-camera">Try live camera</a>
+        </div>
+      </section>
+      <section class="services-preview">
+        <p class="small-heading">OUR MODULES</p>
+        <h2>Vision in action</h2>
+        <p class="section-intro">
+          Each module demonstrates a practical computer vision technique.
+        </p>
+        <div class="card-container">
+          <div class="design-card">
+            <img
+              src="image/55284ac5b6cdec966fbf88979063b5ea.jpg"
+              alt="Color lights"
+            />
+            <div class="card-content">
+              <h3>Real-Time Color Detection</h3>
+              <p>
+                Identify multiple colors such as red, green, blue, yellow, purple, and more directly through a live camera feed.
+              </p>
+            </div>
+          </div>
+          <div class="design-card">
+            <img
+              src="image/e9552315ce6baf44404b91ea7b6bbb3c.jpg"
+              alt="Circuit board"
+            />
+            <div class="card-content">
+              <h3>COCO-SSD Object Detection</h3>
+              <p>
+                Recognize common objects in the browser, then show class labels,
+                confidence scores, and bounding boxes.
+              </p>
+            </div>
+          </div>
+          <div class="design-card">
+            <img
+              src="image/aea4192d75c0cc7ba24500a32d8633a3.jpg"
+              alt="Camera"
+            />
+            <div class="card-content">
+              <h3>Object Tracking</h3>
+              <p>
+                Follow detected objects through the camera feed and observe their movement with visual tracking indicators.
+              </p>
+            </div>
+          </div>
+
+          <div class="design-card">
+            <img src="image/camera.jpg"
+              alt="Camera"/>
+              <div class="card-content">
+                <h3>Live Detection Analytics</h3>
+                <p>
+                  View detected object names, color information, confidence scores, and total detection counts in real time.
+                </p>
+          </div>
+        </div>
+      </section>
+
+
+
+      <section class="live-demo" id="live-camera">
+        <div class="demo-heading">
+          <p class="small-heading">INTERACTIVE LAB</p>
+          <h2>Color & object detection studio</h2>
+          <p class="section-intro">
+            Bring a colored object into view. Start your camera and watch CHROMA
+            VISION identify multiple colors and common objects in real time.
+            Use the All Colors mode or focus on one color.
+          </p>
+        </div>
+        <div class="tracker-panel">
+          <div class="tracker-camera-column">
+            <div class="tracker-label-row">
+              <h3>Live camera feed</h3>
+              <span class="live-indicator" id="cameraState"
+                ><i></i> CAMERA OFF</span
+              >
+            </div>
+            <div class="camera-view tracker-view">
+              <video id="cameraVideo" autoplay playsinline muted></video
+              ><canvas id="trackingCanvas"></canvas>
+              <div id="cameraMessage">Your camera preview will appear here</div>
+            </div>
+            <div class="camera-controls">
+              <button class="button" id="startCamera">Start camera</button
+              ><button class="button button1" id="stopCamera" disabled>
+                Stop camera
+              </button>
+            </div>
+          </div>
+          <div class="tracker-settings">
+            <div class="settings-block">
+              <p class="settings-overline">TARGET COLOR</p>
+              <h3>Choose what to track</h3>
+              <div class="color-choice">
+                <button class="color-chip all selected" data-color="all">
+                  All Colors</button
+                ><button class="color-chip red" data-color="red">Red</button
+                ><button class="color-chip green" data-color="green">
+                  Green</button
+                ><button class="color-chip blue" data-color="blue">Blue</button
+                ><button class="color-chip yellow" data-color="yellow">
+                  Yellow</button
+                ><button class="color-chip orange" data-color="orange">
+                  Orange</button
+                ><button class="color-chip purple" data-color="purple">
+                  Purple</button
+                ><button class="color-chip cyan" data-color="cyan">Cyan</button>
+              </div>
+              <p class="settings-hint">
+                Hold a solid-colored object in good lighting, against a
+                contrasting background.
+              </p>
+            </div>
+            <div class="settings-block status-block">
+              <p class="settings-overline">DETECTION STATUS</p>
+              <div class="status-line">
+                <span>Camera</span
+                ><strong id="statusCamera">Not started</strong>
+              </div>
+              <div class="status-line">
+                <span>Selected mode</span
+                ><strong id="statusColor">All Colors</strong>
+              </div>
+              <div class="status-line">
+                <span>Object model</span
+                ><strong id="objectModelStatus">Not loaded</strong>
+              </div>
+              <div class="status-line">
+                <span>Total detections</span
+                ><strong id="objectCount">0</strong>
+              </div>
+              <div class="status-line">
+                <span>Detected</span
+                ><strong id="detectionNames">None</strong>
+              </div>
+            </div>
+            <div class="tracker-footnote">
+              Color and AI object analysis run in your browser. The object
+              detector loads when the camera starts and needs an internet
+              connection. Camera permission is required.
+            </div>
+          </div>
+        </div>
+      </section>
+      <script>
+        (() => {
+          const video = document.getElementById("cameraVideo"),
+            canvas = document.getElementById("trackingCanvas"),
+            ctx = canvas.getContext("2d", { willReadFrequently: true }),
+            msg = document.getElementById("cameraMessage"),
+            start = document.getElementById("startCamera"),
+            stop = document.getElementById("stopCamera"),
+            cameraState = document.getElementById("cameraState"),
+            statusCamera = document.getElementById("statusCamera"),
+            statusColor = document.getElementById("statusColor"),
+            countEl = document.getElementById("objectCount"),
+            namesEl = document.getElementById("detectionNames"),
+            modelStatus = document.getElementById("objectModelStatus");
+          let stream = null,
+            loop = null,
+            chosen = "all",
+            objectModel = null,
+            objectModelPromise = null,
+            objectPredictions = [],
+            detectingObjects = false;
+          const palette = {
+            red: "#ff4d5d",
+            green: "#45e084",
+            blue: "#4b9bff",
+            yellow: "#ffe45c",
+            orange: "#ff9a40",
+            purple: "#bd75ff",
+            cyan: "#42e5ee",
+          };
+          const labels = {
+            red: "Red",
+            green: "Green",
+            blue: "Blue",
+            yellow: "Yellow",
+            orange: "Orange",
+            purple: "Purple",
+            cyan: "Cyan",
+            all: "All Colors",
+          };
+          function detect(r, g, b) {
+            let max = Math.max(r, g, b),
+              min = Math.min(r, g, b),
+              delta = max - min;
+            if (max < 55 || delta < 35) return null;
+            if (r > 150 && g > 130 && b < 100 && Math.abs(r - g) < 75)
+              return "yellow";
+            if (r > 160 && g > 65 && g < 170 && b < 90 && r > g * 1.25)
+              return "orange";
+            if (r > 120 && r > g * 1.35 && r > b * 1.3) return "red";
+            if (g > 90 && g > r * 1.22 && g > b * 1.12) return "green";
+            if (b > 100 && b > r * 1.15 && b > g * 1.12)
+              return r > 90 && b > g * 1.2 ? "purple" : "blue";
+            if (
+              g > 100 &&
+              b > 100 &&
+              Math.abs(g - b) < 90 &&
+              g > r * 1.2 &&
+              b > r * 1.2
+            )
+              return "cyan";
+            if (r > 110 && b > 110 && r > g * 1.2 && b > g * 1.2)
+              return "purple";
+            return null;
+          }
+          function analyze() {
+            if (!video.videoWidth || !video.videoHeight) return;
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.save();
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            ctx.restore();
+            const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            let bounds = {};
+            Object.keys(palette).forEach(
+              (k) =>
+                (bounds[k] = {
+                  minX: canvas.width,
+                  minY: canvas.height,
+                  maxX: -1,
+                  maxY: -1,
+                  n: 0,
+                }),
+            );
+            for (let y = 0; y < canvas.height; y += 5) {
+              for (let x = 0; x < canvas.width; x += 5) {
+                let i = (y * canvas.width + x) * 4,
+                  c = detect(d[i], d[i + 1], d[i + 2]);
+                if (c && (chosen === "all" || chosen === c)) {
+                  let q = bounds[c];
+                  q.minX = Math.min(q.minX, x);
+                  q.minY = Math.min(q.minY, y);
+                  q.maxX = Math.max(q.maxX, x);
+                  q.maxY = Math.max(q.maxY, y);
+                  q.n++;
+                }
+              }
+            }
+            const detections = [];
+            Object.keys(bounds).forEach((c) => {
+              let q = bounds[c];
+              if (q.n > 45 && q.maxX > q.minX && q.maxY > q.minY) {
+                const confidence = Math.min(
+                  1,
+                  q.n /
+                    ((Math.ceil((q.maxX - q.minX) / 5) + 1) *
+                      (Math.ceil((q.maxY - q.minY) / 5) + 1)),
+                );
+                detections.push({
+                  label: labels[c],
+                  confidence,
+                  color: palette[c],
+                  x: q.minX,
+                  y: q.minY,
+                  width: q.maxX - q.minX,
+                  height: q.maxY - q.minY,
+                });
+              }
+            });
+            objectPredictions.forEach((prediction) => {
+              const [x, y, width, height] = prediction.bbox;
+              detections.push({
+                label: prediction.class,
+                confidence: prediction.score,
+                color: "#b7a6ff",
+                x: canvas.width - x - width,
+                y,
+                width,
+                height,
+              });
+            });
+            detections.forEach((detection) => {
+              ctx.strokeStyle = detection.color;
+              ctx.lineWidth = Math.max(3, canvas.width / 260);
+              ctx.strokeRect(
+                detection.x,
+                detection.y,
+                detection.width,
+                detection.height,
+              );
+              const label =
+                detection.label +
+                " " +
+                Math.round(detection.confidence * 100) +
+                "%";
+              ctx.font = `bold ${Math.max(16, canvas.width / 42)}px Arial`;
+              const textWidth = ctx.measureText(label).width;
+              const labelY = Math.max(
+                24,
+                detection.y - Math.max(16, canvas.width / 42),
+              );
+              ctx.fillStyle = detection.color;
+              ctx.fillRect(
+                detection.x,
+                labelY - Math.max(16, canvas.width / 42),
+                textWidth + 10,
+                Math.max(20, canvas.width / 38),
+              );
+              ctx.fillStyle = "#101114";
+              ctx.fillText(label, detection.x + 5, labelY);
+            });
+            countEl.textContent = detections.length;
+            namesEl.textContent = detections.length
+              ? detections
+                  .map(
+                    (detection) =>
+                      detection.label +
+                      " " +
+                      Math.round(detection.confidence * 100) +
+                      "%",
+                  )
+                  .join(", ")
+              : "None";
+            if (detections.length) {
+              msg.style.display = "none";
+            } else {
+              msg.textContent =
+                chosen === "all"
+                  ? "Scanning for colors and objects…"
+                  : "Scanning for " +
+                    labels[chosen].toLowerCase() +
+                    " and objects…";
+              msg.style.display = "flex";
+            }
+          }
+          function loadScript(src) {
+            return new Promise((resolve, reject) => {
+              const script = document.createElement("script");
+              script.src = src;
+              script.onload = resolve;
+              script.onerror = () =>
+                reject(new Error("Could not load the object detection library."));
+              document.head.appendChild(script);
+            });
+          }
+          function startObjectDetection() {
+            if (objectModel) {
+              modelStatus.textContent = "Ready";
+              detectObjects();
+              return;
+            }
+            if (objectModelPromise) return;
+            objectModelPromise = (async () => {
+              try {
+                if (!window.tf) {
+                  await loadScript(
+                    "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js",
+                  );
+                }
+                if (!window.cocoSsd) {
+                  await loadScript(
+                    "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js",
+                  );
+                }
+                await window.tf.ready();
+                objectModel = await window.cocoSsd.load({
+                  base: "lite_mobilenet_v2",
+                });
+                modelStatus.textContent = "Ready";
+                detectObjects();
+              } catch (error) {
+                modelStatus.textContent = "Unavailable (check connection)";
+                console.error("Object detector failed to load:", error);
+              } finally {
+                objectModelPromise = null;
+              }
+            })();
+          }
+          async function detectObjects() {
+            if (!stream || !objectModel || detectingObjects) return;
+            detectingObjects = true;
+            try {
+              const predictions = (await objectModel.detect(video)).filter(
+                (prediction) => prediction.score >= 0.45,
+              );
+              if (stream) {
+                objectPredictions = predictions;
+                modelStatus.textContent = "Ready";
+              }
+            } catch (error) {
+              objectPredictions = [];
+              modelStatus.textContent = "Detection error";
+              console.error("Object detection failed:", error);
+            } finally {
+              detectingObjects = false;
+              if (stream && objectModel) {
+                setTimeout(detectObjects, 300);
+              }
+            }
+          }
+          start.addEventListener("click", async () => {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: "user" },
+                audio: false,
+              });
+              video.srcObject = stream;
+              await video.play();
+              msg.style.display = "none";
+              start.disabled = true;
+              stop.disabled = false;
+              cameraState.innerHTML = "<i></i> LIVE";
+              statusCamera.textContent = "Running";
+              loop = setInterval(analyze, 120);
+              modelStatus.textContent = "Loading…";
+              startObjectDetection();
+            } catch (error) {
+              if (stream) stream.getTracks().forEach((track) => track.stop());
+              stream = null;
+              video.srcObject = null;
+              statusCamera.textContent = "Unavailable";
+              cameraState.innerHTML = "<i></i> CAMERA OFF";
+              msg.textContent =
+                "Camera access denied or unavailable. Open this page with Live Server and allow camera permission.";
+              msg.style.display = "flex";
+              console.error("Camera startup failed:", error);
+            }
+          });
+          stop.addEventListener("click", () => {
+            if (loop) clearInterval(loop);
+            if (stream) stream.getTracks().forEach((t) => t.stop());
+            stream = null;
+            video.srcObject = null;
+            objectPredictions = [];
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            msg.textContent = "Camera stopped. Start again when ready.";
+            msg.style.display = "flex";
+            start.disabled = false;
+            stop.disabled = true;
+            cameraState.innerHTML = "<i></i> CAMERA OFF";
+            statusCamera.textContent = "Not started";
+            modelStatus.textContent = objectModel ? "Ready" : "Not loaded";
+            countEl.textContent = "0";
+            namesEl.textContent = "None";
+          });
+          document.querySelectorAll(".color-chip").forEach((btn) =>
+            btn.addEventListener("click", () => {
+              chosen = btn.dataset.color;
+              document
+                .querySelectorAll(".color-chip")
+                .forEach((b) => b.classList.remove("selected"));
+              btn.classList.add("selected");
+              statusColor.textContent = labels[chosen];
+              if (stream) analyze();
+            }),
+          );
+        })();
+      </script>
+      <section class="welcome">
+        <p class="small-heading">GET STARTED</p>
+        <h2>Run it on your computer</h2>
+        <p>
+          Install the packages from the Python app folder’s requirements.txt.
+          Run <strong>color_tracker.py</strong> for color tracking or
+          <strong>object.py</strong> for YOLO object recognition. A webcam is
+          required.
+        </p>
+        <p>
+          Note: YOLO uses PyTorch; Windows Application Control policies may
+          block its DLLs on some computers.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <div class="footer-main">
+        <div class="footer-brand">
+          <h2>CHROMA <span>VISION</span></h2>
+          <p>Real-time color detection and object tracking.</p>
+        </div>
+        <div class="footer-column">
+          <h3>Explore</h3>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="services.html">Our Services</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Our Technology</h3>
+          <ul>
+            <li><a href="services.html#live-camera">Color Detection</a></li>
+            <li><a href="services.html#live-camera">Object Recognition</a></li>
+            <li><a href="services.html#live-camera">Object Tracking</a></li>
+            <li><a href="about.html">Computer Vision</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Key Features</h3>
+          <ul>
+            <li><a href="services.html#live-camera">Real-Time Detection</a></li>
+            <li><a href="services.html#live-camera">Multiple Color Analysis</a></li>
+            <li><a href="services.html#live-camera">Live Camera Processing</a></li>
+            <li><a href="services.html#live-camera">Visual Identification</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Get in Touch</h3>
+          <ul>
+            <li><i class="fa-solid fa-microchip"></i><a href="services.html">Let&#39;s Explore Technology</a></li>
+            <li><i class="fa-solid fa-eye"></i><a href="about.html">Discover Computer Vision</a></li>
+            <li><i class="fa-solid fa-envelope"></i><a href="mailto:chromavision05@gmail.com">chromavision05@gmail.com</a></li>
+            <li><i class="fa-solid fa-lightbulb"></i><a href="contact.html">Innovation Through Vision</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        © 2026 CHROMA VISION — Python Computer Vision Project
+      </div>
+    </footer>
+  </body>
+</html>
+  </body>
+</html>
